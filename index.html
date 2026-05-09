@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>React Notes App</title>
+
+  <!-- React CDN -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+
+  <!-- Babel CDN -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 700px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    button {
+      margin-top: 10px;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .add-btn {
+      background: #28a745;
+      color: white;
+    }
+
+    .update-btn {
+      background: #007bff;
+      color: white;
+      margin-right: 5px;
+    }
+
+    .delete-btn {
+      background: #dc3545;
+      color: white;
+    }
+
+    .note {
+      background: #fafafa;
+      padding: 15px;
+      margin-top: 15px;
+      border-left: 5px solid #007bff;
+      border-radius: 5px;
+    }
+
+    .note h3 {
+      margin: 0;
+    }
+
+    .note p {
+      margin: 10px 0;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="root"></div>
+
+  <script type="text/babel">
+
+    function App() {
+      const [notes, setNotes] = React.useState([]);
+      const [title, setTitle] = React.useState("");
+      const [content, setContent] = React.useState("");
+      const [editId, setEditId] = React.useState(null);
+
+      // Add or Update Note
+      const handleSubmit = () => {
+        if (!title || !content) {
+          alert("Please fill all fields");
+          return;
+        }
+
+        if (editId !== null) {
+          // Update Note
+          const updatedNotes = notes.map(note =>
+            note.id === editId
+              ? { ...note, title, content }
+              : note
+          );
+
+          setNotes(updatedNotes);
+          setEditId(null);
+        } else {
+          // Add Note
+          const newNote = {
+            id: Date.now(),
+            title,
+            content
+          };
+
+          setNotes([...notes, newNote]);
+        }
+
+        setTitle("");
+        setContent("");
+      };
+
+      // Delete Note
+      const deleteNote = (id) => {
+        const filteredNotes = notes.filter(note => note.id !== id);
+        setNotes(filteredNotes);
+      };
+
+      // Edit Note
+      const editNote = (note) => {
+        setTitle(note.title);
+        setContent(note.content);
+        setEditId(note.id);
+      };
+
+      return (
+        <div className="container">
+          <h1>Notes App</h1>
+
+          <input
+            type="text"
+            placeholder="Enter note title"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+          />
+
+          <textarea
+            rows="4"
+            placeholder="Enter note content"
+            value={content}
+            onChange={(e) => setContent(e.target.value)}
+          ></textarea>
+
+          <button className="add-btn" onClick={handleSubmit}>
+            {editId !== null ? "Update Note" : "Add Note"}
+          </button>
+
+          {notes.map(note => (
+            <div className="note" key={note.id}>
+              <h3>{note.title}</h3>
+              <p>{note.content}</p>
+
+              <button
+                className="update-btn"
+                onClick={() => editNote(note)}
+              >
+                Edit
+              </button>
+
+              <button
+                className="delete-btn"
+                onClick={() => deleteNote(note.id)}
+              >
+                Delete
+              </button>
+            </div>
+          ))}
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+
+  </script>
+
+</body>
+</html>
